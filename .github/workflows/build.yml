@@ -57,26 +57,26 @@ jobs:
                   cache_ci[n] = next((o for p, o in lower_map if p.endswith(s)), None)
               return cache_ci[n]
 
-          def ci_resolve(base, rel):
-              cur = base
-              for part in rel.replace("\\", "/").split("/"):
-                  if part in ("", "."):
-                      continue
-                  if part == "..":
-                      cur = os.path.dirname(cur)
-                      continue
-                  try:
-                      names = os.listdir(cur)
-                  except OSError:
-                      return None
-                  if part in names:
-                      cur = os.path.join(cur, part)
-                  else:
-                      m = [x for x in names if x.lower() == part.lower()]
-                      if not m:
-                          return None
-                      cur = os.path.join(cur, m[0])
-              return cur if os.path.isfile(cur) else None
+          def ci_resolve(cur, parts):
+              if not parts:
+                  return cur if os.path.isfile(cur) else None
+              part = parts[0]
+              rest = parts[1:]
+              if part in ("", "."):
+                  return ci_resolve(cur, rest)
+              if part == "..":
+                  return ci_resolve(os.path.dirname(cur), rest)
+              try:
+                  names = os.listdir(cur)
+              except OSError:
+                  return None
+              cands = [x for x in names if x == part]
+              cands += [x for x in names if x != part and x.lower() == part.lower()]
+              for c in cands:
+                  r = ci_resolve(os.path.join(cur, c), rest)
+                  if r:
+                      return r
+              return None
 
           made = {}
           pragma_done = set()
@@ -112,7 +112,7 @@ jobs:
                   if ".." not in n and exact_suffix(n):
                       continue
                   if kind == '"':
-                      r = ci_resolve(os.path.dirname(f), n)
+                      r = ci_resolve(os.path.dirname(f), n.split("/"))
                       if r:
                           make_wrapper(wanted, r)
                           continue
@@ -126,16 +126,6 @@ jobs:
           for t, a in made.items():
               print(" ", t, "->", a)
           PY
-
-      - name: Diagnosis Game.h
-        run: |
-          echo "=== Cari Game.h ==="
-          find app/src/main/cpp -iname "game*.h" | head -30
-          echo "=== Folder Alyn_SAMPMOBILE ==="
-          ls app/src/main/cpp/Alyn_SAMPMOBILE
-          echo "=== Fail dalam Game (30 pertama) ==="
-          ls app/src/main/cpp/Alyn_SAMPMOBILE/Game | head -30
-          echo "=== Tamat ==="
 
       - name: Build debug APK
         run: |
