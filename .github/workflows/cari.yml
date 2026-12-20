@@ -1,0 +1,21 @@
+name: Cari teks
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cari:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cari
+        run: |
+          echo "=== Mesej ralat ==="
+          grep -rIn --exclude-dir=.git -i "server is down\|app server" . | cut -c1-300 | head -20
+          echo "=== URL dalam kod ==="
+          grep -rIhoE "https?://[A-Za-z0-9./_?=&%-]+" app/src/main --include=*.java --include=*.json --include=*.html --include=*.js --include=*.cpp --include=*.h --include=*.xml | grep -v "schemas.android\|w3.org\|apache.org\|googleapis.com/auth" | sort | uniq -c | sort -rn | head -40
+          echo "=== update.json ==="
+          head -c 1500 update.json
+          echo
+          echo "=== Tamat ==="
