@@ -9,12 +9,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cari
+      - name: Cari skin
         run: |
-          echo "=== Utils.java baris 1-130 ==="
-          sed -n '1,130p' app/src/main/java/ro/alynsampmobile/launcher/utils/Utils.java
-          echo "=== Rujukan checkServer / serverStatus dalam launcher ==="
-          grep -rn -i "checkServer\|appServer\|server status\|isServerUp\|serverStatus" app/src/main/java | cut -c1-250 | head -20
-          echo "=== URL dan domain dalam folder launcher ==="
-          grep -rnE "https?://|\.(com|id|net|org|my|xyz|site)[/\"]" app/src/main/java/ro/alynsampmobile/launcher | cut -c1-250 | head -30
+          echo "=== Fail model/tekstur (.dff .txd .col .ifp .img) ==="
+          find . -not -path "./.git/*" \( -iname "*.dff" -o -iname "*.txd" -o -iname "*.col" -o -iname "*.ifp" -o -iname "*.img" \) | head -30
+          echo "=== Kod C++ / Java berkaitan skin atau model ==="
+          grep -rIil "customskin\|custom_skin\|skinloader\|modelloader\|loadmodel\|addsimplemodel\|custommodel\|replacemodel" app/src | head -30
+          echo "=== Rujukan skin dalam folder Game / Net (baris sampel) ==="
+          grep -rIin "skin" app/src/main/cpp/Alyn_SAMPMOBILE/Game app/src/main/cpp/Alyn_SAMPMOBILE/Net app/src/main/cpp/Alyn_SAMPMOBILE/net 2>/dev/null | cut -c1-200 | head -30
+          echo "=== Isi folder assets dan jniLibs ==="
+          ls app/src/main/assets | head -30
+          ls app/src/main/jniLibs/arm64-v8a
           echo "=== Tamat ==="
