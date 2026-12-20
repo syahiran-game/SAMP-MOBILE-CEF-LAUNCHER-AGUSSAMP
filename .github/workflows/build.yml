@@ -29,13 +29,23 @@ jobs:
           FIX='{ com.samp.cef.CefClientManager cm = com.samp.cef.CefClientManager.getInstance(); if (cm != null) cm.sendClientEvent(id, event, data); }'
           sed -i "s|CefClientManager\.sendClientEvent(id, event, data);|$FIX|" "$F"
           sed -i "s|ui\.sendCefEvent(id, event, data);|$FIX|" "$F"
-          sed -n '90,100p' "$F"
 
       - name: Betulkan huruf besar Encoding.h
         run: |
           D=app/src/main/cpp/Alyn_SAMPMOBILE/Deps/Encoding/include
-          cp "$D/encoding.h" "$D/Encoding.h"
+          sed -i '1i #pragma once' "$D/encoding.h"
+          printf '#pragma once\n#include "encoding.h"\n' > "$D/Encoding.h"
           ls "$D"
+
+      - name: Diagnosis Bass
+        run: |
+          echo "=== Bass ==="
+          find . -iname "*bass*" -not -path "./.git/*" | head -30
+          echo "=== Rujukan Bass dalam CMake ==="
+          grep -rn -i "bass" app/src/main/cpp --include=CMakeLists.txt --include=*.cmake | head -20
+          echo "=== Folder Deps ==="
+          ls app/src/main/cpp/Alyn_SAMPMOBILE/Deps
+          echo "=== Tamat ==="
 
       - name: Build debug APK
         run: |
@@ -46,8 +56,8 @@ jobs:
       - name: Ringkasan ralat
         if: failure()
         run: |
-          echo "=== Ralat ==="
-          grep -n -A4 "error:\|fatal error\|undefined reference" build.log | head -80
+          echo "=== Ralat unik ==="
+          grep -h "error:" build.log | sed 's|.*/app/src/|app/src/|' | sort -u | head -60
           echo "=== Tamat ==="
 
       - uses: actions/upload-artifact@v4
