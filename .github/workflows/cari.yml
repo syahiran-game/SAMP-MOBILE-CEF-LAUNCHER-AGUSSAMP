@@ -11,11 +11,10 @@ jobs:
 
       - name: Cari
         run: |
-          echo "=== Mesej ralat ==="
-          grep -rIn --exclude-dir=.git -i "server is down\|app server" . | cut -c1-300 | head -20
-          echo "=== URL dalam kod ==="
-          grep -rIhoE "https?://[A-Za-z0-9./_?=&%-]+" app/src/main --include=*.java --include=*.json --include=*.html --include=*.js --include=*.cpp --include=*.h --include=*.xml | grep -v "schemas.android\|w3.org\|apache.org\|googleapis.com/auth" | sort | uniq -c | sort -rn | head -40
-          echo "=== update.json ==="
-          head -c 1500 update.json
-          echo
+          echo "=== Utils.java baris 1-130 ==="
+          sed -n '1,130p' app/src/main/java/ro/alynsampmobile/launcher/utils/Utils.java
+          echo "=== Rujukan checkServer / serverStatus dalam launcher ==="
+          grep -rn -i "checkServer\|appServer\|server status\|isServerUp\|serverStatus" app/src/main/java | cut -c1-250 | head -20
+          echo "=== URL dan domain dalam folder launcher ==="
+          grep -rnE "https?://|\.(com|id|net|org|my|xyz|site)[/\"]" app/src/main/java/ro/alynsampmobile/launcher | cut -c1-250 | head -30
           echo "=== Tamat ==="
