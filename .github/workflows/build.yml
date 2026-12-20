@@ -127,6 +127,16 @@ jobs:
               print(" ", t, "->", a)
           PY
 
+      - name: Diagnosis Game.h
+        run: |
+          echo "=== Cari Game.h ==="
+          find app/src/main/cpp -iname "game*.h" | head -30
+          echo "=== Folder Alyn_SAMPMOBILE ==="
+          ls app/src/main/cpp/Alyn_SAMPMOBILE
+          echo "=== Fail dalam Game (30 pertama) ==="
+          ls app/src/main/cpp/Alyn_SAMPMOBILE/Game | head -30
+          echo "=== Tamat ==="
+
       - name: Build debug APK
         run: |
           set -o pipefail
