@@ -23,10 +23,18 @@ jobs:
       - name: Buang drawable.zip yang tersalah letak
         run: rm -f app/src/main/res/drawable/drawable.zip
 
-      - name: Cari Encoding.h
+      - name: Cetak maklumat untuk diagnosis
         run: |
-          echo "=== Hasil carian Encoding ==="
+          echo "=== Encoding ==="
           find . -iname "Encoding*" -not -path "./.git/*" | head -20
+          echo "=== Rujukan CefClientManager / sendClientEvent / sendCefEvent ==="
+          grep -rn "CefClientManager\|sendClientEvent\|sendCefEvent" app/src/main | head -40
+          echo "=== CefManager.java baris 1-30 dan 80-110 ==="
+          F=$(find app/src/main/java -name CefManager.java | head -1)
+          echo "$F"
+          sed -n '1,30p;80,110p' "$F"
+          echo "=== Fail dalam folder ui ==="
+          ls "$(dirname "$F")"
           echo "=== Tamat ==="
 
       - name: Build debug APK
