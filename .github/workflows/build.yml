@@ -23,6 +23,12 @@ jobs:
       - name: Buang drawable.zip yang tersalah letak
         run: rm -f app/src/main/res/drawable/drawable.zip
 
+      - name: Cari Encoding.h
+        run: |
+          echo "=== Hasil carian Encoding ==="
+          find . -iname "Encoding*" -not -path "./.git/*" | head -20
+          echo "=== Tamat ==="
+
       - name: Build debug APK
         run: |
           chmod +x gradlew
