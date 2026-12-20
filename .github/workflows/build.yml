@@ -20,6 +20,9 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platforms;android-35" "build-tools;35.0.0" "ndk;25.1.8937393" "cmake;3.22.1"
 
+      - name: Buang drawable.zip yang tersalah letak
+        run: rm -f app/src/main/res/drawable/drawable.zip
+
       - name: Build debug APK
         run: |
           chmod +x gradlew
