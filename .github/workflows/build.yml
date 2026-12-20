@@ -23,21 +23,19 @@ jobs:
       - name: Buang drawable.zip yang tersalah letak
         run: rm -f app/src/main/res/drawable/drawable.zip
 
-      - name: Diagnosis kod
+      - name: Betulkan CefManager.java
         run: |
-          F=$(find app/src/main/java -name CefManager.java | head -1)
-          echo "=== Fail: $F ==="
-          echo "=== CefManager.java baris 1-30 ==="
-          sed -n '1,30p' "$F"
-          echo "=== CefManager.java baris 80-110 ==="
-          sed -n '80,110p' "$F"
-          echo "=== Rujukan sendClientEvent / sendCefEvent / CefClientManager ==="
-          grep -rn "sendClientEvent\|sendCefEvent\|CefClientManager" app/src/main | head -40
-          echo "=== Fail Java dalam folder ui ==="
-          ls "$(dirname "$F")"
-          echo "=== Encoding ==="
-          find . -iname "Encoding*" -not -path "./.git/*" | head -20
-          echo "=== Tamat ==="
+          F=app/src/main/java/ro/alynsampmobile/game/ui/CefManager.java
+          FIX='{ com.samp.cef.CefClientManager cm = com.samp.cef.CefClientManager.getInstance(); if (cm != null) cm.sendClientEvent(id, event, data); }'
+          sed -i "s|CefClientManager\.sendClientEvent(id, event, data);|$FIX|" "$F"
+          sed -i "s|ui\.sendCefEvent(id, event, data);|$FIX|" "$F"
+          sed -n '90,100p' "$F"
+
+      - name: Betulkan huruf besar Encoding.h
+        run: |
+          D=app/src/main/cpp/Alyn_SAMPMOBILE/Deps/Encoding/include
+          cp "$D/encoding.h" "$D/Encoding.h"
+          ls "$D"
 
       - name: Build debug APK
         run: |
