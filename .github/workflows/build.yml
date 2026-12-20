@@ -27,12 +27,15 @@ jobs:
         run: |
           OLD="192.168.42.41"
           NEW="play.lunaris.hostingzz-vvip.my.id"
-          echo "=== Fail yang mengandungi alamat lalai ==="
           grep -rIl "$OLD" app/src servers.json 2>/dev/null | tee /tmp/ubah.txt
           xargs -r -a /tmp/ubah.txt sed -i "s/192\.168\.42\.41/$NEW/g"
-          echo "=== Selepas ditukar ==="
           grep -rIn "$NEW" app/src servers.json 2>/dev/null | cut -c1-250 | head -20
-          echo "=== Tamat ==="
+
+      - name: Arahkan launcher ke fail JSON dalam repo sendiri
+        run: |
+          F=app/src/main/java/ro/alynsampmobile/launcher/utils/Utils.java
+          sed -i 's|https://superfine.my.id/projext/|https://raw.githubusercontent.com/syahiran-game/SAMP-MOBILE-CEF-LAUNCHER-AGUSSAMP/main/|' "$F"
+          grep -n "String web" "$F"
 
       - name: Betulkan CefManager.java
         run: |
@@ -134,8 +137,6 @@ jobs:
                       make_wrapper(r[:-len(n)] + n, r)
 
           print("Pembalut dicipta:", len(made))
-          for t, a in made.items():
-              print(" ", t, "->", a)
           PY
 
       - name: Build debug APK
