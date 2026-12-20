@@ -30,22 +30,102 @@ jobs:
           sed -i "s|CefClientManager\.sendClientEvent(id, event, data);|$FIX|" "$F"
           sed -i "s|ui\.sendCefEvent(id, event, data);|$FIX|" "$F"
 
-      - name: Betulkan huruf besar Encoding.h
+      - name: Betulkan huruf besar/kecil pada #include
         run: |
-          D=app/src/main/cpp/Alyn_SAMPMOBILE/Deps/Encoding/include
-          sed -i '1i #pragma once' "$D/encoding.h"
-          printf '#pragma once\n#include "encoding.h"\n' > "$D/Encoding.h"
-          ls "$D"
+          python3 - <<'PY'
+          import os, re
+          root = "app/src/main/cpp"
+          code_ext = {".h", ".hpp", ".hh", ".c", ".cc", ".cpp", ".cxx", ".inc", ".inl"}
+          files = []
+          for d, _, fs in os.walk(root):
+              for f in fs:
+                  files.append(os.path.join(d, f))
+          norm = [p.replace(os.sep, "/") for p in files]
+          lower_map = [(p.lower(), orig) for p, orig in zip(norm, files)]
+          pat = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"]', re.M)
+          cache_exact = {}
+          cache_ci = {}
 
-      - name: Diagnosis Bass
-        run: |
-          echo "=== Bass ==="
-          find . -iname "*bass*" -not -path "./.git/*" | head -30
-          echo "=== Rujukan Bass dalam CMake ==="
-          grep -rn -i "bass" app/src/main/cpp --include=CMakeLists.txt --include=*.cmake | head -20
-          echo "=== Folder Deps ==="
-          ls app/src/main/cpp/Alyn_SAMPMOBILE/Deps
-          echo "=== Tamat ==="
+          def exact_suffix(n):
+              if n not in cache_exact:
+                  cache_exact[n] = any(p.endswith("/" + n) for p in norm)
+              return cache_exact[n]
+
+          def ci_suffix(n):
+              if n not in cache_ci:
+                  s = "/" + n.lower()
+                  cache_ci[n] = next((o for p, o in lower_map if p.endswith(s)), None)
+              return cache_ci[n]
+
+          def ci_resolve(base, rel):
+              cur = base
+              for part in rel.replace("\\", "/").split("/"):
+                  if part in ("", "."):
+                      continue
+                  if part == "..":
+                      cur = os.path.dirname(cur)
+                      continue
+                  try:
+                      names = os.listdir(cur)
+                  except OSError:
+                      return None
+                  if part in names:
+                      cur = os.path.join(cur, part)
+                  else:
+                      m = [x for x in names if x.lower() == part.lower()]
+                      if not m:
+                          return None
+                      cur = os.path.join(cur, m[0])
+              return cur if os.path.isfile(cur) else None
+
+          made = {}
+          pragma_done = set()
+
+          def make_wrapper(target, actual):
+              if os.path.exists(target) or target in made:
+                  return
+              os.makedirs(os.path.dirname(target), exist_ok=True)
+              with open(target, "w") as w:
+                  w.write('#pragma once\n#include "%s"\n' % os.path.abspath(actual))
+              made[target] = actual
+              if actual not in pragma_done:
+                  pragma_done.add(actual)
+                  with open(actual, errors="ignore") as r:
+                      txt = r.read()
+                  if "#pragma once" not in txt:
+                      with open(actual, "w") as w:
+                          w.write("#pragma once\n" + txt)
+
+          for f in files:
+              if os.path.splitext(f)[1].lower() not in code_ext:
+                  continue
+              try:
+                  src = open(f, errors="ignore").read()
+              except OSError:
+                  continue
+              for kind, n in pat.findall(src):
+                  n = n.replace("\\", "/")
+                  if kind == '"':
+                      wanted = os.path.normpath(os.path.join(os.path.dirname(f), n))
+                      if os.path.isfile(wanted):
+                          continue
+                  if ".." not in n and exact_suffix(n):
+                      continue
+                  if kind == '"':
+                      r = ci_resolve(os.path.dirname(f), n)
+                      if r:
+                          make_wrapper(wanted, r)
+                          continue
+                  if ".." in n:
+                      continue
+                  r = ci_suffix(n)
+                  if r:
+                      make_wrapper(r[:-len(n)] + n, r)
+
+          print("Pembalut dicipta:", len(made))
+          for t, a in made.items():
+              print(" ", t, "->", a)
+          PY
 
       - name: Build debug APK
         run: |
