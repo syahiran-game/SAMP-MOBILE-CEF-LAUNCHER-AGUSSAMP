@@ -93,7 +93,7 @@ public class CefManager {
 
         @JavascriptInterface
         public void emit(String event, String data) {
-            ui.sendCefEvent(id, event, data);   // JS -> UI -> C++ -> server
+            CefClientManager.sendClientEvent(id, event, data);   // JS -> UI -> C++ -> server
         }
     }
 }
