@@ -23,6 +23,17 @@ jobs:
       - name: Buang drawable.zip yang tersalah letak
         run: rm -f app/src/main/res/drawable/drawable.zip
 
+      - name: Tetapkan alamat server
+        run: |
+          OLD="192.168.42.41"
+          NEW="play.lunaris.hostingzz-vvip.my.id"
+          echo "=== Fail yang mengandungi alamat lalai ==="
+          grep -rIl "$OLD" app/src servers.json 2>/dev/null | tee /tmp/ubah.txt
+          xargs -r -a /tmp/ubah.txt sed -i "s/192\.168\.42\.41/$NEW/g"
+          echo "=== Selepas ditukar ==="
+          grep -rIn "$NEW" app/src servers.json 2>/dev/null | cut -c1-250 | head -20
+          echo "=== Tamat ==="
+
       - name: Betulkan CefManager.java
         run: |
           F=app/src/main/java/ro/alynsampmobile/game/ui/CefManager.java
